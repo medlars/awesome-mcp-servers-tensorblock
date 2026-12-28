@@ -108,4 +108,10 @@ describe("registry MCP server helpers", () => {
     expect(catalogPath()).toMatch(/data\/catalog\.json$/);
     expect(existsSync(catalogPath())).toBe(true);
   });
+
+  it("bounds oversized multi-term queries cleanly", () => {
+    const manyTerms = Array.from({ length: 200 }, (_, i) => `term${i}`).join(" ");
+    const results = searchServers(catalog, `shopify ${manyTerms}`);
+    expect(results[0]?.id).toBe("shopify-analytics");
+  });
 });

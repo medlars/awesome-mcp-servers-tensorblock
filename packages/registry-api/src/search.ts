@@ -39,6 +39,8 @@ interface ScoredEntry {
 
 const DEFAULT_LIMIT = 25;
 const MAX_LIMIT = 100;
+const MAX_QUERY_LENGTH = 256;
+const MAX_QUERY_TERMS = 12;
 
 export const summarizeServer = (entry: CatalogEntry): ServerSummary => ({
   id: entry.id,
@@ -250,9 +252,13 @@ const timestampRank = (value: string | null | undefined): number | null => {
 };
 
 const tokenize = (query: string): string[] =>
-  normalizeText(query)
-    .split(/\s+/)
-    .filter((term) => term.length > 0);
+  Array.from(
+    new Set(
+      normalizeText(query.slice(0, MAX_QUERY_LENGTH))
+        .split(/\s+/)
+        .filter((term) => term.length > 0),
+    ),
+  ).slice(0, MAX_QUERY_TERMS);
 
 const normalizeText = (value: string): string => value.toLowerCase();
 

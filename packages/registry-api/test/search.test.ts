@@ -175,6 +175,12 @@ describe("searchCatalog", () => {
       "postgres-mcp",
     ]);
   });
+
+  it("caps oversized multi-term queries without crashing or timing out", () => {
+    const manyTerms = Array.from({ length: 200 }, (_, i) => `term${i}`).join(" ");
+    const results = searchCatalog(catalog, { query: `postgres ${manyTerms}`, limit: 10 });
+    expect(results).toEqual([summarizeServer(catalog[0])]);
+  });
 });
 
 describe("catalog helpers", () => {
