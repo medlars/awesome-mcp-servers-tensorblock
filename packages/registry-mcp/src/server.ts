@@ -11,15 +11,22 @@ import {
 } from "../../config-generator/src/generateConfig.js";
 
 const CLIENTS = ["claude", "cursor", "codex", "vscode"] as const;
+const MAX_QUERY_LENGTH = 256;
+const MAX_QUERY_TERMS = 12;
 
 export const searchServers = (
   catalog: CatalogEntry[],
   query: string
 ): CatalogEntry[] => {
-  const terms = query
-    .toLowerCase()
-    .split(/\s+/)
-    .filter((term) => term.length > 0);
+  const terms = Array.from(
+    new Set(
+      query
+        .slice(0, MAX_QUERY_LENGTH)
+        .toLowerCase()
+        .split(/\s+/)
+        .filter((term) => term.length > 0)
+    )
+  ).slice(0, MAX_QUERY_TERMS);
 
   if (terms.length === 0) {
     return [];
@@ -58,7 +65,7 @@ export const main = async (): Promise<void> => {
     {
       description: "Search TensorBlock MCP catalog entries.",
       inputSchema: {
-        query: z.string().min(1),
+        query: z.string().min(1).max(MAX_QUERY_LENGTH),
       },
     },
     ({ query }) => jsonResult(searchServers(catalog, query))
